@@ -1,10 +1,9 @@
 package de.gdietz.fun.fractal.scala.util
 
 trait HigherHoloNumber[X <: HigherHoloNumber[X]]
-  extends HigherNumber[X] {
+  extends HigherExpNumber[X] {
   self: X =>
 
-  def exp: X
   def log: X
   def log(branch: Int): X
 
@@ -29,14 +28,5 @@ trait HigherHoloNumber[X <: HigherHoloNumber[X]]
 
 
   def sqrt: X
-
-
-  def sin: X
-  def cos: X
-  def sinh: X
-  def cosh: X
-
-  def tan: X = sin / cos
-  def tanh: X = sinh / cosh
 
 }
