@@ -1,7 +1,7 @@
 package de.gdietz.fun.fractal.scala.util
 
 trait HigherTuple[V <: HigherTuple[V]]
-  extends HigherRealModNumber[V] {
+  extends HigherRealModInvertibleNumber[V] {
   self: V =>
 
   def isAllNumber: Boolean
@@ -15,8 +15,6 @@ trait HigherTuple[V <: HigherTuple[V]]
   def -(x: V): V
 
   def *(x: V): V
-
-  def inverse: V
 
   def /(x: V): V = this * x.inverse
   def \(x: V): V = x.inverse * this

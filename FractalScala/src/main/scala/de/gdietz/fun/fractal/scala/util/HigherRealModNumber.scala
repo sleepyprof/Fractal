@@ -12,6 +12,5 @@ trait HigherRealModNumber[+X <: HigherRealModNumber[X]]
   def *(r: Double): X
 
   def /(r: Double): X
-  def /:(r: Double): X
 
 }

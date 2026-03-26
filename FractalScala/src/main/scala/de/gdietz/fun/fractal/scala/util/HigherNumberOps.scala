@@ -7,7 +7,7 @@ final class HigherRealModNumberDoubleOps(private val r: Double) extends AnyVal {
   @inline def +[X <: HigherRealModNumber[X]](x: X): X = r +: x
   @inline def -[X <: HigherRealModNumber[X]](x: X): X = r -: x
   @inline def *[X <: HigherRealModNumber[X]](x: X): X = r *: x
-  @inline def /[X <: HigherRealModNumber[X]](x: X): X = r /: x
+  @inline def /[X <: HigherRealModInvertibleNumber[X]](x: X): X = r /: x
 
 }
 

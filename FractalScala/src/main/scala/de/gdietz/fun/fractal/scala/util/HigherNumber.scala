@@ -1,14 +1,11 @@
 package de.gdietz.fun.fractal.scala.util
 
 trait HigherNumber[X <: HigherNumber[X]]
-  extends Vector[X] with HigherRealModNumber[X] {
+  extends HigherRingNumber[X] with HigherRealModInvertibleNumber[X] {
   self: X =>
 
-  def isUnit: Boolean
-
-  def *(x: X): X
-
-  def inverse: X
+  final override def inverseOption: Option[X] =
+    Some(inverse)
 
   def /(x: X): X = this * x.inverse
   def \(x: X): X = x.inverse * this
@@ -17,10 +14,7 @@ trait HigherNumber[X <: HigherNumber[X]]
 
   def unit: X
 
-  def sqr: X
-  def cube: X
-
-  def pow(n: Int): X = n match {
+  override def pow(n: Int): X = n match {
     case 2 => sqr
     case 3 => cube
     case -1 => inverse
@@ -31,14 +25,5 @@ trait HigherNumber[X <: HigherNumber[X]]
     case n if n % 2 == 0 => sqr.pow(n / 2)
     case _ => this * sqr.pow((n - 1) / 2)
   }
-
-  @inline def **(n: Int): X = pow(n)
-
-}
-
-trait HigherNumberSummonable[X] {
-
-  def zero: X
-  def unit: X
 
 }
