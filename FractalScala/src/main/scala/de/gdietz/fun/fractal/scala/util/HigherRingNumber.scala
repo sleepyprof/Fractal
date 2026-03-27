@@ -10,8 +10,8 @@ trait HigherRingNumber[X <: HigherRingNumber[X]]
 
   def unit: X
 
-  def sqr: X
-  def cube: X
+  def sqr: X = this * this
+  def cube: X = this * sqr
 
   def inverseOption: Option[X]
 

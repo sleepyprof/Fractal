@@ -8,11 +8,10 @@ trait HigherTuple[V <: HigherTuple[V]]
   def existsNumber: Boolean
 
 
-  @inline def unary_+ : V = this
   def unary_- : V
 
   def +(x: V): V
-  def -(x: V): V
+  def -(x: V): V = this + (-x)
 
   def *(x: V): V
 
