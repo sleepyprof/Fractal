@@ -55,11 +55,7 @@ case class SplitComplex(x: Double, y: Double = 0.0)
 
   @inline def abs: Double = Math.sqrt(absSqr)
 
-  override def normSqr: Double = x * x - y * y
-
-  def arg: Double =
-    if (x == 0.0 && y == 0.0) 0.0
-    else Math.atan2(y, x)
+  override def normSqr: Double = x * x + y * y
 
   override def unary_- : SplitComplex = SplitComplex(-x, -y)
 

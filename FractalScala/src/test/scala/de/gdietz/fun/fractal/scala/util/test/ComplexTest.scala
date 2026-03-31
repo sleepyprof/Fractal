@@ -5,7 +5,7 @@ import de.gdietz.fun.fractal.scala.util.implicits._
 
 object ComplexTest {
 
-  def main(args: Array[String]): Unit = {
+  def allTests(): Unit = {
     val r: Double = 2.0
     val c: Complex = Complex(1.0, 1.0)
     val co: OptComplex = Complex(1.0, 2.0)
@@ -228,5 +228,8 @@ object ComplexTest {
     println("-----")
 
   }
+
+  def main(args: Array[String]): Unit =
+    allTests()
 
 }
