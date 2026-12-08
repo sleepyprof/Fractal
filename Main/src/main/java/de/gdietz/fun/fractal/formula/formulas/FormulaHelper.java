@@ -21,19 +21,44 @@ public class FormulaHelper {
     private static final int G = PARAMS.length - 2;
 
     public static Complex gamma(Complex z) {
-        if (z.getReal() < 0.5)
-            return PI.divide(PI.multiply(z).sin().multiply(gamma(Complex.ONE.subtract(z))));
-        z = z.subtract(1.0);
-        Complex x = PARAMS[0];
-        for (int i = 1; i < PARAMS.length; i++) {
-            x = x.add(PARAMS[i].divide(z.add(new Complex(i))));
-        }
-        Complex t = z.add(new Complex(G + 0.5));
-        return PI.add(PI).sqrt().multiply(t.pow(z.add(new Complex(0.5)))).multiply(t.negate().exp()).multiply(x);
+        return logGamma(z).exp();
     }
 
     public static Complex logGamma(Complex z) {
-        return gamma(z).log();
+        double real = z.getReal();
+        double imag = z.getImag();
+
+        if (!Double.isFinite(real) || !Double.isFinite(imag) || isGammaPole(real, imag))
+            return Complex.NaN;
+
+        if (real < 0.5) {
+            Complex sinPiZ = PI.multiply(z).sin();
+            return new Complex(Math.log(Math.PI))
+                    .subtract(logComplex(sinPiZ))
+                    .subtract(logGamma(Complex.ONE.subtract(z)));
+        }
+
+        Complex zm1 = z.subtract(1.0);
+        Complex sum = PARAMS[0];
+        for (int i = 1; i < PARAMS.length; i++)
+            sum = sum.add(PARAMS[i].divide(zm1.add(new Complex(i))));
+
+        Complex t = zm1.add(G + 0.5);
+        return new Complex(0.5 * Math.log(2.0 * Math.PI))
+                .add(zm1.add(0.5).multiply(logComplex(t)))
+                .subtract(t)
+                .add(logComplex(sum));
+    }
+
+    private static boolean isGammaPole(double real, double imag) {
+        return imag == 0.0 && real <= 0.0 && real == Math.rint(real);
+    }
+
+    private static Complex logComplex(Complex z) {
+        return new Complex(
+                Math.log(Math.hypot(z.getReal(), z.getImag())),
+                Math.atan2(z.getImag(), z.getReal())
+        );
     }
 
 
