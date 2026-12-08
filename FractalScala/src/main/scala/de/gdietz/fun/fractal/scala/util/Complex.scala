@@ -14,6 +14,10 @@ sealed trait OptComplex
   override def zero: Complex = Complex.zero
   override def unit: Complex = Complex.one
 
+  def gamma: OptComplex
+
+  def logGamma: OptComplex
+
   def toQuaternion: OptQuaternion
 
   def toRealVector: RealVector2
@@ -108,6 +112,10 @@ case class Complex(x: Double, y: Double = 0.0)
 
   override def log(branch: Int): Complex =
     Complex(Math.log(norm), arg + branch * Complex.doublePi2)
+
+  override def gamma: Complex = logGamma.exp
+
+  override def logGamma: Complex = Complex.logGamma(this)
 
   @inline override def pow(n: Int): Complex = super.pow(n)
 
@@ -249,6 +257,47 @@ object Complex {
   val pi2: Complex = Complex(doublePi2)
   val pi2i: Complex = Complex(0.0, doublePi2)
 
+  private val gammaParams: Array[Complex] = Array(
+    Complex(0.99999999999980993),
+    Complex(676.5203681218851),
+    Complex(-1259.1392167224028),
+    Complex(771.32342877765313),
+    Complex(-176.61502916214059),
+    Complex(12.507343278686905),
+    Complex(-0.13857109526572012),
+    Complex(9.9843695780195716e-6),
+    Complex(1.5056327351493116e-7)
+  )
+
+  private val gammaG: Int = gammaParams.length - 2
+
+  private def logGamma(z: Complex): Complex = {
+    if (!java.lang.Double.isFinite(z.x) || !java.lang.Double.isFinite(z.y) || isGammaPole(z))
+      Complex(Double.NaN, Double.NaN)
+    else if (z.x < 0.5) {
+      val sinPiZ = (z * Math.PI).sin
+      Complex(Math.log(Math.PI)) - logComplex(sinPiZ) - logGamma(Complex.one - z)
+    } else {
+      val zm1 = z - 1.0
+      var sum = gammaParams(0)
+      var i = 1
+      while (i < gammaParams.length) {
+        sum = sum + gammaParams(i) / (zm1 + i.toDouble)
+        i += 1
+      }
+
+      val t = zm1 + (gammaG + 0.5)
+      Complex(0.5 * Math.log(2.0 * Math.PI)) +
+        (zm1 + 0.5) * logComplex(t) - t + logComplex(sum)
+    }
+  }
+
+  private def isGammaPole(z: Complex): Boolean =
+    z.y == 0.0 && z.x <= 0.0 && z.x == Math.rint(z.x)
+
+  private def logComplex(z: Complex): Complex =
+    Complex(Math.log(Math.hypot(z.x, z.y)), Math.atan2(z.y, z.x))
+
 
   def fromPolar(r: Double, phi: Double): Complex =
     Complex(r * Math.cos(phi), r * Math.sin(phi))
@@ -275,6 +324,10 @@ object Complex {
 case object NoComplex
   extends OptComplex
     with NoHigherNumber[OptComplex, Complex] {
+
+  override def gamma: OptComplex = this
+
+  override def logGamma: OptComplex = this
 
   override def toQuaternion: OptQuaternion = NoQuaternion
 

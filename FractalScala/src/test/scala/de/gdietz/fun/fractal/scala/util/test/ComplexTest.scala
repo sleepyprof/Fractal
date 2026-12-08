@@ -6,6 +6,8 @@ import de.gdietz.fun.fractal.scala.util.implicits._
 object ComplexTest {
 
   def allTests(): Unit = {
+    gammaTests()
+
     val r: Double = 2.0
     val c: Complex = Complex(1.0, 1.0)
     val co: OptComplex = Complex(1.0, 2.0)
@@ -227,6 +229,23 @@ object ComplexTest {
 
     println("-----")
 
+  }
+
+  private def gammaTests(): Unit = {
+    def close(actual: Complex, real: Double, imag: Double): Boolean =
+      Math.abs(actual.x - real) < 1E-12 && Math.abs(actual.y - imag) < 1E-12
+
+    assert(close(Complex.one.gamma, 1.0, 0.0))
+    assert(close(Complex(0.5).gamma, Math.sqrt(Math.PI), 0.0))
+    assert(close(Complex(1.0, 1.0).gamma, 0.498015668118356, -0.154949828301811))
+    assert(close(Complex(-0.5).gamma, -2.0 * Math.sqrt(Math.PI), 0.0))
+    assert(java.lang.Double.isFinite(Complex(1000.0).logGamma.x))
+
+    val pole = Complex(0.0).logGamma
+    assert(pole.x.isNaN && pole.y.isNaN)
+    assert(Complex(Double.PositiveInfinity).logGamma.x.isNaN)
+    assert(NoComplex.gamma == NoComplex)
+    assert(NoComplex.logGamma == NoComplex)
   }
 
   def main(args: Array[String]): Unit =
